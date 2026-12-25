@@ -3,7 +3,7 @@ import { addWorkspace } from "./onboarding";
 import { projects, projectStore } from "./registry";
 import { StoreError } from "./store";
 import { TODO, isComplete } from "./model";
-import { storageSettings, setStorageOrigin } from "./vault";
+import { organizeProject, storageSettings, setStorageOrigin } from "./vault";
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
 const MAX = 20 * 1024 * 1024;
 export async function handle(
@@ -142,6 +142,8 @@ export async function handle(
       throw new StoreError(400, "Expected a JSON object.");
     if (action === "settings")
       return reply(await setStorageOrigin(body.origin));
+    if (action === "workspace-organization")
+      return reply(await organizeProject(body.id, body.action));
     if (action === "workspaces") return reply(await addWorkspace(body));
     const { store } = await select();
     if (action === "project-configuration-import") {

@@ -14,6 +14,8 @@ export type Project = {
   name: string;
   root: string;
   dataDir: string;
+  archived?: boolean;
+  pinned?: boolean;
 };
 export async function atomicJSON(file: string, value: unknown) {
   const temp = file + "." + randomUUID() + ".tmp";
@@ -92,6 +94,8 @@ export async function readProjects(): Promise<Project[]> {
         (p) =>
           !p ||
           !/^[a-zA-Z0-9_-]+$/.test(p.id) ||
+          (p.archived !== undefined && typeof p.archived !== "boolean") ||
+          (p.pinned !== undefined && typeof p.pinned !== "boolean") ||
           typeof p.name !== "string" ||
           !path.isAbsolute(p.root) ||
           !path.isAbsolute(p.dataDir),
@@ -199,6 +203,27 @@ export async function projects(): Promise<Project[]> {
     for (const p of current) next.push(await importProject(p));
     await atomicJSON(path.join(configDir, "projects.json"), next);
     return next;
+  });
+}
+export async function organizeProject(id: unknown, action: unknown) {
+  if (typeof id !== "string" || !id)
+    throw new StoreError(400, "Specify a workspace ID.");
+  if (
+    action !== "archive" &&
+    action !== "unarchive" &&
+    action !== "pin" &&
+    action !== "unpin"
+  )
+    throw new StoreError(400, "Expected archive, unarchive, pin or unpin.");
+  return vaultLock(async () => {
+    const list = await readProjects();
+    const project = list.find((p) => p.id === id);
+    if (!project) throw new StoreError(404, "Unknown workspace ID.");
+    if (action === "archive" || action === "unarchive")
+      project.archived = action === "archive";
+    else project.pinned = action === "pin";
+    await atomicJSON(path.join(configDir, "projects.json"), list);
+    return project;
   });
 }
 export async function storageSettings() {

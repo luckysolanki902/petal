@@ -1,11 +1,26 @@
 ---
 name: petal
-description: Track project work, to-dos, findings, and evidence-based completion in a local Petal workspace. Use automatically for substantial project work to track tasks, findings, and progress; resolve the current project workspace, or ask Yes/No before creating a missing workspace. Also use when the user asks to manage Petal items.
+description: Track project work, to-dos, findings, and evidence-based completion in a local Petal workspace. Use automatically for substantial project work to track tasks, findings, and progress; resolve the current project workspace, or ask Yes/No before creating a missing workspace. Also use when the user asks to manage Petal items or list, pin, unpin, archive or unarchive workspaces.
 ---
 
 # Petal
 
 Petal stores all projects in one local Git repository under `~/.config/petal/data/projects/ID` (or `PETAL_HOME/data`). Use the `dataDir` returned by the CLI, not old per-project backup copies. Checkpoints stay local unless an origin is connected in Settings; never checkpoint or push without the user’s instruction. Petal stores project work locally; it does not run agents or send project content to an AI service. Use its CLI from the project directory. Resolve the current workspace before tracking work. Do not silently skip tracking just because the project is new.
+
+## Organize workspaces
+
+Use `petal projects` to see all registered IDs, names, roots and the boolean fields `pinned` and `archived`. Filter with `petal projects --active`, `petal projects --archived` or `petal projects --pinned`. Combine `--active --pinned` for visible pins.
+
+For a requested change, match the exact workspace ID using its name and root. Ask if ambiguous. Run the requested command and verify the returned flags.
+
+- `petal projects pin --project ID`
+- `petal projects unpin --project ID`
+- `petal projects archive --project ID`
+- `petal projects unarchive --project ID`
+
+Pins appear first in the Workspace dropdown. Archived workspaces move to Archived and retain their pin when restored. These settings stay in the local registry. Tasks, notifications, direct links and checkpoints still work for archived projects.
+
+For these operations alone, skip task tracking and workspace creation. Never change these flags unless requested.
 
 ## Connect this project automatically
 

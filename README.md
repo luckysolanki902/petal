@@ -18,6 +18,19 @@ _Every screenshot below uses fictional projects and mock tasks in an isolated lo
 
 </div>
 
+## Organize workspaces
+
+Use `petal projects` to see all registered IDs, names, roots and the boolean fields `pinned` and `archived`. Filter with `petal projects --active`, `petal projects --archived` or `petal projects --pinned`. Combine `--active --pinned` for visible pins.
+
+Use the workspace ID from that list to change its settings.
+
+- `petal projects pin --project ID`
+- `petal projects unpin --project ID`
+- `petal projects archive --project ID`
+- `petal projects unarchive --project ID`
+
+Pins appear first in the Workspace dropdown. Archived workspaces move to Archived and retain their pin when restored. These settings stay in the local registry. Tasks, notifications, direct links and checkpoints still work for archived projects.
+
 ## A little tour
 
 Ever reopen an agent chat and ask, “Wait, what actually got finished?”

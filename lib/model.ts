@@ -37,8 +37,8 @@ export type Workspace = {
     todos: number | null;
     error?: string;
   }[];
-  projects: { id: string; name: string; root: string; dataDir: string }[];
-  project: { id: string; name: string; root: string; dataDir: string };
+  projects: import("./vault").Project[];
+  project: import("./vault").Project;
   files: TrackerFile[];
   estimates: { file: string; id: string; createdAt: string }[];
   warnings: string[];

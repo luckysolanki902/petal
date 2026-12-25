@@ -39,6 +39,21 @@ test("CLI registers multiple isolated projects and updates only the requested pr
     );
   const list = JSON.parse((await run("projects")).stdout);
   assert.equal(list.length, 2);
+  const manage = async (...args: string[]) =>
+    JSON.parse((await run("projects", ...args)).stdout);
+  const id = list[1].id;
+  assert.equal((await manage("pin", "--project", id)).pinned, true);
+  await manage("archive", "--project", id);
+  assert.deepEqual(
+    (await manage("--archived", "--pinned")).map((p: any) => p.id),
+    [id],
+  );
+  assert.deepEqual(await manage("--active"), [list[0]]);
+  assert.equal((await manage("unarchive", "--project", id)).pinned, true);
+  await manage("unpin", "--project", id);
+  assert.deepEqual(await manage(), list);
+  await assert.rejects(manage("archive", "--project", "missing"));
+  await assert.rejects(manage("archive"));
   const icons = JSON.parse(
     (await run("icons", "list", "--search", "posthog")).stdout,
   );

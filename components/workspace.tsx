@@ -26,6 +26,7 @@ import {
 import FileIcon from "./file-icon";
 import { StackIcon, ChartLineUpIcon } from "@phosphor-icons/react";
 import CategoryBadge, { categoryStyle } from "./category-badge";
+import WorkspaceMenu from "./workspace-menu";
 import SelectMenu from "./select-menu";
 import AddWorkspace from "./add-workspace";
 import TodoDetails from "./todo-details";
@@ -702,6 +703,22 @@ export default function ProgressWorkspace() {
           </span>
         </a>
         <div className="top-actions">
+          <a
+            className="github-star"
+            href="https://github.com/luckysolanki902/petal"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Star us on GitHub"
+            title="Star us on GitHub"
+          >
+            <i
+              aria-hidden="true"
+              style={{
+                mask: "url(/icons/brand-github.svg) center / contain no-repeat",
+              }}
+            />
+            <span>Star us on GitHub</span>
+          </a>
           <button
             className="icon-button"
             onClick={changeTheme}
@@ -727,32 +744,25 @@ export default function ProgressWorkspace() {
           />
           <div className="project-control">
             <span>WORKSPACE</span>
-            <SelectMenu
-              className="project-dropdown"
-              label="Project"
-              value={data?.project?.id || ""}
+            <WorkspaceMenu
+              data={data}
               disabled={dirtyCount > 0 || busy}
-              title={
-                dirtyCount
-                  ? "Save or discard drafts before switching projects"
-                  : "Switch project"
-              }
-              options={(data?.projects || []).map((p) => {
-                const summary = data?.projectSummaries?.find(
-                  (s) => s.id === p.id,
+              onAction={async (id, action) => {
+                const project = await api<Workspace["project"]>(
+                  "/api/workspace-organization",
+                  { id, action },
                 );
-                return {
-                  value: p.id,
-                  label: p.name,
-                  stats: [
-                    { label: "progress", value: summary?.progress ?? null },
-                    { label: "to-dos", value: summary?.todos ?? null },
-                  ],
-                  description: summary?.error,
-                };
-              })}
-              onChange={(value) => {
-                window.location.href = "/?project=" + encodeURIComponent(value);
+                setData(
+                  (current) =>
+                    current && {
+                      ...current,
+                      project:
+                        current.project.id === id ? project : current.project,
+                      projects: current.projects.map((p) =>
+                        p.id === id ? project : p,
+                      ),
+                    },
+                );
               }}
             />
           </div>

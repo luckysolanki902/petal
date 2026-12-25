@@ -203,4 +203,20 @@ test("HTTP rejects external origins, missing mutation headers and unregistered p
     "activity",
   );
   assert.equal(forbiddenActivity.status, 403);
+  const organize = (action: string, id = "second", auth = true) =>
+    handle(
+      new Request("http://localhost:8766/api/workspace-organization", {
+        method: "POST",
+        headers: auth ? { "X-Progress-Save": "1" } : {},
+        body: JSON.stringify({ action, id }),
+      }),
+      "workspace-organization",
+    );
+  assert.equal((await organize("pin", "second", false)).status, 403);
+  assert.equal((await organize("delete")).status, 400);
+  assert.equal((await organize("pin", "unknown")).status, 404);
+  assert.equal((await (await organize("pin")).json()).pinned, true);
+  assert.equal((await (await organize("archive")).json()).archived, true);
+  assert.equal((await (await organize("unarchive")).json()).pinned, true);
+  assert.equal((await (await organize("unpin")).json()).pinned, false);
 });

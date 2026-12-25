@@ -492,7 +492,7 @@ async function task() {
     "Use task list, task add --title TITLE [--todo], or task update ID --file FILE --input PATCH.json --revision REVISION.",
   );
 }
-const help = `Petal — a little progress, everywhere.\n\npetal                         Start/reuse the dashboard and open this project\npetal --no-open [--port 8766]   Start in the background\npetal setup                   Install global agent skills (no workspace created)\npetal doctor                  Check the current workspace connection\npetal init [path] [--name X]   Register workspace and connect AGENTS.md/CLAUDE.md\n                              Use --no-agent-files to skip instruction files\npetal register PATH --data DIR [--name X]  Connect existing tracker data\npetal icons list [--search X]  Search the bundled logo/work icon catalog\npetal icons set --file FILE --icon ID [--project ID]\npetal icons auto [--project ID] Assign relevant icons to existing collections\npetal projects                List registered projects\npetal status | stop           Inspect or stop the verified local server\npetal skills install [--agent all|claude|codex|opencode]\npetal task list [--project ID] Read tasks and file revisions as JSON\npetal task add --title TEXT [--todo] [--file data/feature.work.json]\npetal task update ID --file FILE --input PATCH.json --revision REVISION\n\nNo cloud account, telemetry or background agent calls. Git publishing is explicit in the dashboard.\n`;
+const help = `Petal — a little progress, everywhere.\n\npetal                         Start/reuse the dashboard and open this project\npetal --no-open [--port 8766]   Start in the background\npetal setup                   Install global agent skills (no workspace created)\npetal doctor                  Check the current workspace connection\npetal init [path] [--name X]   Register workspace and connect AGENTS.md/CLAUDE.md\n                              Use --no-agent-files to skip instruction files\npetal register PATH --data DIR [--name X]  Connect existing tracker data\npetal icons list [--search X]  Search the bundled logo/work icon catalog\npetal icons set --file FILE --icon ID [--project ID]\npetal icons auto [--project ID] Assign relevant icons to existing collections\npetal projects                List all workspaces [--active | --archived] [--pinned]\npetal projects ACTION --project ID   pin, unpin, archive or unarchive\npetal status | stop           Inspect or stop the verified local server\npetal skills install [--agent all|claude|codex|opencode]\npetal task list [--project ID] Read tasks and file revisions as JSON\npetal task add --title TEXT [--todo] [--file data/feature.work.json]\npetal task update ID --file FILE --input PATCH.json --revision REVISION\n\nNo cloud account, telemetry or background agent calls. Git publishing is explicit in the dashboard.\n`;
 try {
   if (args.includes("--help") || args[0] === "help") {
     console.log(help);
@@ -520,7 +520,46 @@ try {
         );
         break;
       case "projects":
-        console.log(JSON.stringify(await projects(), null, 2));
+        {
+          const action = args[1];
+          const describe = (p) => ({
+            ...p,
+            archived: !!p.archived,
+            pinned: !!p.pinned,
+          });
+          if (action && !action.startsWith("--")) {
+            if (args.length !== 4 || args[2] !== "--project")
+              throw new Error("Use petal projects ACTION --project ID");
+            const { organizeProject } = await import("../dist/vault.mjs");
+            console.log(
+              JSON.stringify(
+                describe(await organizeProject(args[3], action)),
+                null,
+                2,
+              ),
+            );
+          } else {
+            const filters = args.slice(1);
+            if (
+              filters.some(
+                (f) => !["--archived", "--active", "--pinned"].includes(f),
+              ) ||
+              (filters.includes("--active") && filters.includes("--archived"))
+            )
+              throw new Error(
+                "Use petal projects [--active | --archived] [--pinned]",
+              );
+            const list = (await projects())
+              .map(describe)
+              .filter(
+                (p) =>
+                  (!filters.includes("--active") || !p.archived) &&
+                  (!filters.includes("--archived") || p.archived) &&
+                  (!filters.includes("--pinned") || p.pinned),
+              );
+            console.log(JSON.stringify(list, null, 2));
+          }
+        }
         break;
       case "status":
         await status();

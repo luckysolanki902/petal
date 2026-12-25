@@ -11240,6 +11240,8 @@ async function readProjects() {
         (p) =>
           !p ||
           !/^[a-zA-Z0-9_-]+$/.test(p.id) ||
+          (p.archived !== void 0 && typeof p.archived !== "boolean") ||
+          (p.pinned !== void 0 && typeof p.pinned !== "boolean") ||
           typeof p.name !== "string" ||
           !path2.isAbsolute(p.root) ||
           !path2.isAbsolute(p.dataDir),
@@ -11350,6 +11352,27 @@ async function projects() {
     return next;
   });
 }
+async function organizeProject(id, action) {
+  if (typeof id !== "string" || !id)
+    throw new StoreError(400, "Specify a workspace ID.");
+  if (
+    action !== "archive" &&
+    action !== "unarchive" &&
+    action !== "pin" &&
+    action !== "unpin"
+  )
+    throw new StoreError(400, "Expected archive, unarchive, pin or unpin.");
+  return vaultLock(async () => {
+    const list = await readProjects();
+    const project = list.find((p) => p.id === id);
+    if (!project) throw new StoreError(404, "Unknown workspace ID.");
+    if (action === "archive" || action === "unarchive")
+      project.archived = action === "archive";
+    else project.pinned = action === "pin";
+    await atomicJSON(path2.join(configDir, "projects.json"), list);
+    return project;
+  });
+}
 async function storageSettings() {
   await ensureVault();
   const remotes = (await gitVault("remote")).split("\n");
@@ -11398,6 +11421,7 @@ export {
   ensureVault,
   gitVault,
   importProject,
+  organizeProject,
   projects,
   readProjects,
   setStorageOrigin,

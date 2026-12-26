@@ -106,7 +106,7 @@
 .livegrid {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 2fr) 1.35fr 1fr auto;
+  grid-template-columns: minmax(0, 2fr) 1.35fr 1fr 144px;
   gap: 14px;
 }
 .livegrid > div {
@@ -141,29 +141,32 @@
   font-size: 13px;
 }
 .agent {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
+  display: inline-block;
+  width: 32px;
+  height: 32px;
   flex: none;
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  color: var(--brand);
+  vertical-align: middle;
+  background: center / contain no-repeat;
 }
 .agent.claude {
-  color: #d06a40;
+  background-image: url("/providers/claude.svg");
 }
 .agent.codex {
-  color: #4b89e4;
+  background-image: url("/providers/codex.svg");
 }
 .agent.agy {
-  color: var(--violet);
+  background-image: url("/providers/antigravity.svg");
 }
-.agent i {
-  width: 21px;
-  height: 21px;
-  background: currentColor;
-  mask: url(/icons/brand-claude.svg) center / contain no-repeat;
+.agent.opencode {
+  background-image: url("/providers/opencode.svg");
+}
+:root[data-theme="dark"] .agent.opencode {
+  filter: invert(1);
+}
+.tool-panel .agent {
+  width: 20px;
+  height: 20px;
+  margin-right: 5px;
 }
 [data-state="Review"] {
   --tone: var(--violet);
@@ -312,7 +315,7 @@
 }
 @media (max-width: 1120px) {
   .livegrid {
-    grid-template-columns: 1.6fr 1.2fr 1fr auto;
+    grid-template-columns: 1.6fr 1.2fr 1fr 144px;
   }
   .provider {
     gap: 6px;
@@ -409,7 +412,7 @@
     margin-right: 400px;
   }
   .live:has(.handoff[open]) .livegrid {
-    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr 144px;
   }
   .live .inspector {
     position: fixed;

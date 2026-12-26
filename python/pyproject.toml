@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "petal-workspace"
-version = "2.0.0"
+version = "2.0.1"
 description = "Track coding agents across projects, find sessions waiting for input and review task evidence locally."
 requires-python = ">=3.10"
 license = "MIT"

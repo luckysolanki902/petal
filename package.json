@@ -1,6 +1,6 @@
 {
   "name": "petal-workspace",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": false,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 8766",
@@ -58,6 +58,7 @@
     "bin",
     "skills",
     "icons",
+    "public/providers",
     "tracker.schema.json",
     "tracker-validator.js",
     "next.config.ts",

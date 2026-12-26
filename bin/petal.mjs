@@ -498,6 +498,10 @@ try {
     console.log(help);
   } else
     switch (args[0]) {
+      case "--version":
+      case "-v":
+        console.log((await read(path.join(APP, "package.json"))).version);
+        break;
       case "setup":
         await skills();
         console.log(

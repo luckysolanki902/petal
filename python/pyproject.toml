@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "petal-workspace"
+version = "2.0.0"
+description = "Track coding agents across projects, find sessions waiting for input and review task evidence locally."
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+keywords = ["codex", "claude-code", "opencode", "antigravity", "task-management"]
+
+[project.urls]
+Homepage = "https://github.com/luckysolanki902/petal"
+Documentation = "https://github.com/luckysolanki902/petal/blob/main/docs/live.md"
+Issues = "https://github.com/luckysolanki902/petal/issues"
+
+[project.scripts]
+petal = "petal_workspace:main"
+
+[tool.setuptools]
+packages = ["petal_workspace"]
+
+[tool.setuptools.package-data]
+petal_workspace = ["petal-workspace-*.tgz"]

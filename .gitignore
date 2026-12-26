@@ -12,3 +12,7 @@ next-env.d.ts
 dist/sessions.mjs
 test-results/
 playwright-report/
+python/build/
+python/dist/
+python/*.egg-info/
+__pycache__/

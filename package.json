@@ -45,7 +45,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "description": "Local-first task and progress tracker for Claude Code, OpenAI Codex, and OpenCode. Multi-project dashboard, agent skills, JSON storage, and optional Git sync.",
+  "description": "Track coding agents across projects, find sessions waiting for input and review task evidence locally.",
   "bin": {
     "petal": "bin/petal.mjs"
   },
@@ -82,7 +82,9 @@
     "scripts/smoke-package.mjs",
     "scripts/npm-command.mjs",
     "scripts/build-icons.mjs",
-    "docs/live.md"
+    "docs/live.md",
+    "docs/audits-2.0.md",
+    "docs/project-customization.md"
   ],
   "keywords": [
     "claude-code",

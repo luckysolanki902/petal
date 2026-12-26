@@ -95,7 +95,7 @@ test("links survive refresh and do not mark a task complete", async ({
   await page.getByRole("link", { name: "All workspaces", exact: true }).click();
   const card = page.locator("article").filter({ hasText: "fixture1" });
   await expect(card).toContainText("Needs input");
-  await card.locator("summary").click();
+  await card.locator(".handoff > summary").click();
   await card.getByLabel("Choose task").selectOption({ index: 1 });
   await card.getByLabel("Role").selectOption("Reviewer");
   await card.getByRole("button", { name: "Link", exact: true }).click();
@@ -145,7 +145,7 @@ test("archived workspaces keep blocked sessions and allow explicit removal", asy
     await page.getByRole("button", { name: "Needs you" }).click();
     const row = page.locator("article").filter({ hasText: "blocked7" });
     await expect(row).toContainText("Archived");
-    await row.locator("summary").click();
+    await row.locator(".handoff > summary").click();
     page.once("dialog", (d) => d.accept());
     await row.getByText("Forget").click();
     await expect(row).toHaveCount(0);
@@ -168,12 +168,46 @@ test("keyboard navigation, handoff history and unlinking", async ({ page }) => {
   await expect(card).toBeVisible();
   await page.keyboard.press("j");
   await expect(page.locator("article").first()).toBeFocused();
-  await card.locator("summary").click();
+  await card.locator(".handoff > summary").click();
   await card.getByLabel("Choose task").selectOption({ index: 1 });
   await card.getByRole("button", { name: "Link", exact: true }).click();
   await expect(card.locator(".livegrid")).toContainText("Verify checkout");
+  await card.locator(".manage > summary").click();
   await card.getByText("Unlink", { exact: true }).click();
   await expect(card.locator(".livegrid")).toContainText("Unlinked session");
   await page.getByText("Mark seen").click();
   await expect(card).toHaveCount(0);
+});
+test("task board creation, search, workspace navigation and mobile layout", async ({
+  page,
+}) => {
+  await page.goto(base + "/live");
+  await page
+    .getByRole("navigation", { name: "Petal navigation" })
+    .getByRole("link", { name: "Demo" })
+    .click();
+  await page.getByRole("button", { name: "New task", exact: true }).click();
+  await page.getByLabel("New item title").fill("Check receipt totals");
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
+  await page.getByLabel("Search tasks").fill("receipt");
+  await expect(
+    page.getByRole("button", { name: "Check receipt totals", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Verify checkout", exact: true }),
+  ).toHaveCount(0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await page
+    .getByRole("button", { name: /^To-do/ })
+    .first()
+    .click();
+  await expect(page.getByLabel("Search tasks")).toHaveValue("");
+  await expect(
+    page.getByRole("button", { name: "New to-do", exact: true }),
+  ).toBeVisible();
 });

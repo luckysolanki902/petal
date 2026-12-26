@@ -1,6 +1,6 @@
 # Live sessions
 
-Open **Live** in the top bar to view all registered projects. Use **Needs you** for decisions, **Review** for completed turns and **Tasks** for active workspace tasks. Search with / and move between cards with J and K. Snooze suppresses a pending reminder for 15 minutes or until a state change. **Since you left** uses a browser-local Mark seen timestamp. Task evidence reflects the current saved fields.
+Open **Live sessions** in the navigation to view all registered projects. Use **Needs you** for decisions, **Review** for completed turns and **Tasks** for active workspace tasks. Search with / and move between cards with J and K. Snooze suppresses a pending reminder for 15 minutes or until a state change. **Since you left** uses a browser-local Mark seen timestamp. Task evidence reflects the current saved fields.
 
 ## Link a session
 

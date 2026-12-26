@@ -9,7 +9,8 @@ import {
   CheckCheck,
   ChevronRight,
   CloudUpload,
-  Flower2,
+  Search,
+  FolderOpen,
   FolderHeart,
   LoaderCircle,
   RotateCcw,
@@ -26,6 +27,7 @@ import {
 import FileIcon from "./file-icon";
 import { StackIcon, ChartLineUpIcon } from "@phosphor-icons/react";
 import CategoryBadge, { categoryStyle } from "./category-badge";
+import Rail from "./rail";
 import WorkspaceMenu from "./workspace-menu";
 import SelectMenu from "./select-menu";
 import AddWorkspace from "./add-workspace";
@@ -297,6 +299,7 @@ export default function ProgressWorkspace() {
   } | null>(null);
   const handledNotice = useRef("");
   function revealRow(file: string, id: string) {
+    setQuery("");
     if (
       !data?.files.find((f) => f.path === file)?.rows.some((r) => r.id === id)
     ) {
@@ -429,7 +432,21 @@ export default function ProgressWorkspace() {
     file.rows.filter((row) =>
       matchesProgress(effective(row, file.path), filter),
     ).length;
+  const [query, setQuery] = useState("");
   const visible = items
+    .filter(({ row, file }) =>
+      [
+        row.id,
+        row.task,
+        row.bug,
+        row.comments,
+        row.category,
+        fileLabel(file.path),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    )
     .filter(({ row }) =>
       mode === "todo"
         ? matchesTodo(row, todoFilter) &&
@@ -461,6 +478,9 @@ export default function ProgressWorkspace() {
         : null;
   const totalTodo = todoFile?.rows.length || 0,
     doneTodo = totalTodo - todoOpen;
+  const total = mode === "todo" ? totalTodo : allProgress.length;
+  const finished = mode === "todo" ? doneTodo : total - activeCount;
+  const fraction = total ? finished / total : 0;
   function stage(file: TrackerFile, id: string, patch: Partial<Edit>) {
     setActionError("");
     setDrafts((previous) => ({
@@ -686,7 +706,8 @@ export default function ProgressWorkspace() {
     setSelected({ file: file.path, id: row.id });
   }
   return (
-    <div className="workspace">
+    <div className="workspace petal-shell">
+      <Rail projects={data?.projects || []} current={data?.project.id} />
       <div className="night-sky" aria-hidden="true">
         <i />
         <i />
@@ -694,23 +715,32 @@ export default function ProgressWorkspace() {
         <i />
       </div>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Progress home">
-          <span className="brand-flower">
-            <Flower2 size={25} />
-          </span>
-          <span>
-            petal<span className="brand-dot">.</span>
-          </span>
-        </a>
+        <div className="project-control">
+          <FolderOpen size={19} />
+          <WorkspaceMenu
+            data={data}
+            disabled={dirtyCount > 0 || busy}
+            onAction={async (id, action) => {
+              const project = await api<Workspace["project"]>(
+                "/api/workspace-organization",
+                { id, action },
+              );
+              setData(
+                (current) =>
+                  current && {
+                    ...current,
+                    project:
+                      current.project.id === id ? project : current.project,
+                    projects: current.projects.map((p) =>
+                      p.id === id ? project : p,
+                    ),
+                  },
+              );
+            }}
+          />
+        </div>
         <div className="top-actions">
-          <a
-            className="github-star"
-            href="/live"
-            aria-label="All workspaces"
-            title="All workspaces"
-          >
-            Live
-          </a>
+          {" "}
           <a
             className="github-star"
             href="https://github.com/luckysolanki902/petal"
@@ -750,33 +780,10 @@ export default function ProgressWorkspace() {
             theme={theme}
             onOpen={openNotice}
           />
-          <div className="project-control">
-            <span>WORKSPACE</span>
-            <WorkspaceMenu
-              data={data}
-              disabled={dirtyCount > 0 || busy}
-              onAction={async (id, action) => {
-                const project = await api<Workspace["project"]>(
-                  "/api/workspace-organization",
-                  { id, action },
-                );
-                setData(
-                  (current) =>
-                    current && {
-                      ...current,
-                      project:
-                        current.project.id === id ? project : current.project,
-                      projects: current.projects.map((p) =>
-                        p.id === id ? project : p,
-                      ),
-                    },
-                );
-              }}
-            />
-          </div>
           <AddWorkspace disabled={dirtyCount > 0 || busy} />
           <button
             className="button checkpoint"
+            aria-label="Checkpoint"
             onClick={() => setConfirm("checkpoint")}
             disabled={busy || dirtyCount > 0}
             title={
@@ -786,32 +793,65 @@ export default function ProgressWorkspace() {
             }
           >
             <CloudUpload size={16} />
-            Checkpoint
+            <span>Checkpoint</span>
           </button>
         </div>
       </header>
-      <nav className="mode-tabs" aria-label="Workspace mode">
-        <button
-          aria-current={mode === "progress" ? "page" : undefined}
-          onClick={() => {
-            setMode("progress");
-            setSelected(null);
-          }}
-        >
-          <ChartLineUpIcon size={18} weight="duotone" />
-          Progress<span>{activeCount}</span>
-        </button>
-        <button
-          aria-current={mode === "todo" ? "page" : undefined}
-          onClick={() => {
-            setMode("todo");
-            setSelected(null);
-          }}
-        >
-          <CheckCheck size={16} />
-          To-do<span>{todoOpen}</span>
-        </button>
-      </nav>
+      <div className="board-switch">
+        <nav className="mode-tabs" aria-label="Workspace mode">
+          <button
+            aria-current={mode === "progress" ? "page" : undefined}
+            onClick={() => {
+              setQuery("");
+              setMode("progress");
+              setSelected(null);
+            }}
+          >
+            <ChartLineUpIcon size={18} weight="duotone" />
+            Progress<span>{activeCount}</span>
+          </button>
+          <button
+            aria-current={mode === "todo" ? "page" : undefined}
+            onClick={() => {
+              setQuery("");
+              setMode("todo");
+              setSelected(null);
+            }}
+          >
+            <CheckCheck size={16} />
+            To-do<span>{todoOpen}</span>
+          </button>
+        </nav>
+        {total > 0 && (
+          <div className="completion">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 40 40"
+              width="38"
+              height="38"
+              fill="none"
+              strokeWidth="4"
+            >
+              <circle cx="20" cy="20" r="16" stroke="var(--edge)" />
+              <circle
+                cx="20"
+                cy="20"
+                r="16"
+                stroke="var(--brand)"
+                pathLength="100"
+                strokeDasharray={`${fraction * 100} 100`}
+                transform="rotate(-90 20 20)"
+              />
+            </svg>
+            <div>
+              <b>{Math.round(fraction * 100)}% complete</b>
+              <small>
+                {finished} of {total} {mode === "todo" ? "to-dos" : "tasks"}
+              </small>
+            </div>
+          </div>
+        )}
+      </div>
       {loadError && (
         <div className="notice error" role="alert">
           <span>
@@ -844,12 +884,13 @@ export default function ProgressWorkspace() {
           <AddWorkspace first />
         </section>
       )}
-      {mode === "progress" ? (
-        <>
+      {mode === "progress" &&
+        (progressFiles.length > 1 ||
+          scope !== "all" ||
+          progressFiles.some((f) => f.error)) && (
           <section className="file-navigation">
             <div className="section-caption">
-              <span>Files</span>
-              <small>{progressFiles.length} files</small>
+              <span>Collections</span>
             </div>
             <div
               className="file-chips"
@@ -881,6 +922,9 @@ export default function ProgressWorkspace() {
                   title={file.path}
                 >
                   <FileIcon icon={file.icon} file={file.path} />
+                  <span className="collection-name">
+                    {fileLabel(file.path)}
+                  </span>
                   {!file.error && (
                     <span className="chip-count">{fileCount(file)}</span>
                   )}
@@ -889,12 +933,7 @@ export default function ProgressWorkspace() {
               ))}
             </div>
           </section>
-        </>
-      ) : (
-        <p className="todo-summary">
-          {todoOpen} open · {doneTodo} done · {totalTodo} total
-        </p>
-      )}
+        )}
       <section className="work-section">
         <div className="work-heading">
           <div>
@@ -907,13 +946,23 @@ export default function ProgressWorkspace() {
             </h2>
           </div>
           <div className="work-tools">
+            <label className="petal-search">
+              <Search size={16} />
+              <input
+                type="search"
+                aria-label="Search tasks"
+                value={query}
+                placeholder="Search tasks"
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
             <button
-              className="button"
+              className="button primary create-task"
               disabled={busy || dirtyCount > 0}
               onClick={() => setConfirm("add")}
             >
               <Plus size={14} />
-              New item
+              {mode === "todo" ? "New to-do" : "New task"}
             </button>
             <button
               className="icon-button"
@@ -1034,6 +1083,7 @@ export default function ProgressWorkspace() {
               <button
                 className="button"
                 onClick={() => {
+                  setQuery("");
                   setFilter("All");
                   setTodoFilter("All");
                   setCategory("all");
@@ -1054,7 +1104,9 @@ export default function ProgressWorkspace() {
               <thead>
                 <tr>
                   {mode === "todo" && <th scope="col">Done</th>}
-                  <th scope="col">ID</th>
+                  <th scope="col" className="row-id">
+                    ID
+                  </th>
                   <th scope="col">Work item</th>
                   <th scope="col">{mode === "todo" ? "Category" : "Status"}</th>
                   <th scope="col">Progress</th>
@@ -1100,10 +1152,14 @@ export default function ProgressWorkspace() {
                         )}
                       </td>
                       <td className="item-title">
-                        <button onClick={() => openRow(file, row)}>
+                        <button
+                          title={row.id}
+                          onClick={() => openRow(file, row)}
+                        >
                           {String(row.task || row.bug || row.id)}
                         </button>
                         <div className="item-meta">
+                          <span>{row.id}</span>
                           {mode === "progress" && scope === "all" && (
                             <span>{fileLabel(file.path)}</span>
                           )}
@@ -1679,7 +1735,9 @@ export default function ProgressWorkspace() {
       >
         <h2>
           {confirm === "add"
-            ? "New item"
+            ? mode === "todo"
+              ? "New to-do"
+              : "New task"
             : confirm === "save"
               ? "Save deletions?"
               : confirm === "checkpoint"
@@ -1760,7 +1818,9 @@ export default function ProgressWorkspace() {
             onClick={() => void confirmAction()}
           >
             {confirm === "add"
-              ? "Add item"
+              ? mode === "todo"
+                ? "Create to-do"
+                : "Create task"
               : confirm === "save"
                 ? "Delete & save"
                 : confirm === "checkpoint"

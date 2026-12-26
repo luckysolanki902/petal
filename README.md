@@ -6,9 +6,9 @@
 
 One local dashboard for Claude Code, Codex, Antigravity and OpenCode across your projects.
 
-[Install](#install-globally) · [Connect agents](docs/live.md) · [Explore the board](#task-tracking) · [CLI reference](#cli) · [Report an issue](https://github.com/luckysolanki902/petal/issues)
+[Install](#install-globally) · [Connect agents](https://github.com/luckysolanki902/petal/blob/main/docs/live.md) · [Explore the board](#task-tracking) · [CLI reference](#cli) · [Report an issue](https://github.com/luckysolanki902/petal/issues)
 
-![Petal Live in dark mode shows Claude waiting for input, Codex ready for review and two other agents working across four projects](docs/images/live.jpg)
+![Petal Live in dark mode shows Claude waiting for input, Codex ready for review and two other agents working across four projects](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/live.jpg)
 
 _Local JSON · Git history · No Petal account or model API key · MIT license_
 
@@ -16,7 +16,7 @@ _Local JSON · Git history · No Petal account or model API key · MIT license_
 
 ## Live sessions in Petal 2.0
 
-Claude is waiting for permission to test checkout. Codex finished reviewing a sign-in fix. Two other agents are still working. Open **Live** to decide where to go next, even when every project is in a different terminal.
+Claude is waiting for permission to test checkout. Codex finished reviewing a sign-in fix. Two other agents are still working. Open **Live sessions** to decide where to go next, even when every project is in a different terminal.
 
 | When you want to… | Open |
 | --- | --- |
@@ -31,11 +31,11 @@ Press `/` to search by project, task or profile. Use `J` and `K` to move between
 
 Link an agent as **Owner**, **Reviewer** or **Verifier**. A second session can join the same task. Expand **Handoff & evidence** to see activity, findings, changes and checks alongside the command to resume that conversation.
 
-![A Codex reviewer finished checking an OAuth callback. The task records 12 passing tests and a mobile redirect that still needs verification.](docs/images/handoff.jpg)
+![A Codex reviewer finished checking an OAuth callback. The task records 12 passing tests and a mobile redirect that still needs verification.](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/handoff.jpg)
 
 Petal can open a linked Codex thread on macOS, focus a bound Apple Terminal tab or tmux pane, or help resume a saved CLI session. Available actions depend on the app and checkout. Profile labels such as Work are local aliases. Verify the active account before resuming.
 
-[Connect events and learn how to return to a session](docs/live.md) · [Read the compatibility and privacy review](docs/audits-2.0.md)
+[Connect events and learn how to return to a session](https://github.com/luckysolanki902/petal/blob/main/docs/live.md) · [Read the compatibility and privacy review](https://github.com/luckysolanki902/petal/blob/main/docs/audits-2.0.md)
 
 _All screenshots show the running app with fictional projects and simulated agent activity._
 
@@ -45,36 +45,29 @@ _All screenshots show the running app with fictional projects and simulated agen
 Requires **Node.js 22+**, npm, and Git. No model API key or Petal account is needed.
 
 ```sh
-# 1. Get the public application source
-git clone https://github.com/luckysolanki902/petal.git
-cd petal
-# Fetch the preview only if main still ships the older board
-if [ ! -f app/live/page.tsx ]; then
-  git fetch origin pull/1/head && git switch -c preview-2.0 FETCH_HEAD
-fi
-
-# 2. Install dependencies and build the app
-npm ci
-npm run build
-
-# 3. Make the petal command available from any directory
-npm link
-
-# 4. Install skills for your local coding agents
-petal setup
+npm install -g petal-workspace@2.0.0
+petal --version
+petal
 ```
 
-`npm link` connects the global command to this checkout. Keep the checkout in place. If `petal` is not found, check that npm’s global executable directory is on your shell’s `PATH`, then open a new terminal. Once 2.0 lands on main, switch back with `git switch main` if you used the preview. To update, pull the latest app source, run `npm ci && npm run build`, then run `petal setup` to refresh managed skills.
+**Python users** can install the same CLI with `pipx install petal-workspace==2.0.0`. The Python 3.10+ launcher includes the Petal app and uses Node.js and npm to set up its dependencies on first run. Choose one method per environment. Both expose the same `petal` command.
 
-Prefer an installable package instead of a linked checkout? Build and pack it:
+Run `petal setup` to install the optional agent skills. You can use the dashboard without them.
+
+<details>
+<summary>Build from source</summary>
 
 ```sh
-npm pack
-npm install -g ./petal-workspace-2.0.0.tgz
-petal setup
+git clone https://github.com/luckysolanki902/petal.git
+cd petal
+npm ci
+npm run build
+npm link
 ```
 
-The package name is `petal-workspace`; it is **not published to the npm registry yet**. Use the source or local tarball instructions above. A global install installs the command for your OS user, not every account on the machine.
+Keep the linked checkout in place. After pulling changes, rebuild and run `petal setup` to refresh managed skills.
+
+</details>
 
 ## Add a workspace
 
@@ -114,13 +107,13 @@ petal sessions attach codex current --profile Work
 petal sessions list
 ```
 
-Open **Live → Unlinked → Link task**, choose the task and assign a role. For other clients, use the session ID from the agent. Automatic event tracking requires [opt-in hooks or the OpenCode watcher](docs/live.md). Installing the Petal skill alone does not enable live updates.
+Open **Live sessions → Unlinked → Link task**, choose the task and assign a role. For other clients, use the session ID from the agent. Automatic event tracking requires [opt-in hooks or the OpenCode watcher](https://github.com/luckysolanki902/petal/blob/main/docs/live.md). Installing the Petal skill alone does not enable live updates.
 
 ## Organize workspaces
 
 Pin frequent projects in the workspace picker. Archive the ones you’ve paused, then open **Archived** to restore them. A blocked session can still appear in **Needs you** while its project is archived.
 
-![Workspace picker with Orbit Studio pinned above three other active projects and one archived workspace](docs/images/workspaces.jpg)
+![Workspace picker with Orbit Studio pinned above three other active projects and one archived workspace](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/workspaces.jpg)
 
 Use `petal projects` to see all registered IDs, names, roots and the boolean fields `pinned` and `archived`. Filter with `petal projects --active`, `petal projects --archived` or `petal projects --pinned`. Combine `--active --pinned` for visible pins.
 
@@ -169,26 +162,28 @@ Existing unmanaged skills are preserved. Setup does not create a workspace for t
 
 ### From the board to the evidence
 
+Use **Task board** to switch between progress and to-dos. Search titles, notes, IDs and categories, or use **New task** and **New to-do** to add work. On phones, each item gets its own card.
+
 Progress rows show the work, status, percentage, opened date, and notes preview. Collection chips and status filters include counts; **All work** brings collections together, and sorting helps surface what needs attention.
 
-![The Orbit Studio board in light mode with active work sorted by attention, progress and notes](docs/images/board-light.jpg)
+![The Orbit Studio board in light mode with active work sorted by attention, progress and notes](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/board-light.jpg)
 
 <details>
 <summary>View the same board in dark mode</summary>
 
-![Orbit Studio in dark mode with the checkout fix waiting for review](docs/images/board-dark.jpg)
+![Orbit Studio in dark mode with the checkout fix waiting for review](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/board-dark.jpg)
 
 </details>
 
-![Mock task sidebar with status, agent-assessed progress, remaining effort, difficulty, dates and notes](docs/images/item-details.jpg)
+![Mock task sidebar with status, agent-assessed progress, remaining effort, difficulty, dates and notes](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/item-details.jpg)
 
 Open a row for the useful context: what the agent found, what changed, how it was checked, and what remains. Rich text renders Markdown, links, inline code, lists, tables, and checklists; structured and nested evidence can stay with the item instead of disappearing into chat history.
 
-![Mock sidebar evidence with findings, implementation notes, and a rendered verification checklist](docs/images/item-evidence.jpg)
+![Mock sidebar evidence with findings, implementation notes, and a rendered verification checklist](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/item-evidence.jpg)
 
 ### To-dos by category
 
-![Mock to-do list with colored QA, Launch, and Design category badges and count filters](docs/images/todos.jpg)
+![Mock to-do list with colored QA, Launch, and Design category badges and count filters](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/todos.jpg)
 
 Quickly check an item off, filter by category, or open its sidebar to add a note. Category colors appear in filter chips, table badges, and item details. Tables show dates only; the sidebar adds the time without a timezone suffix.
 
@@ -220,11 +215,11 @@ Each item can also have an AI-maintained percentage, remaining-time estimate, an
 
 Your agent changes a status through the CLI. Petal notices. A toast appears with the workspace, task, and a **View** button—so you can keep working until you are ready to look.
 
-![A Petal notification with a View button for a task that just moved into Doing](docs/images/notification-toasts.jpg)
+![A Petal notification with a View button for a task that just moved into Doing](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/notification-toasts.jpg)
 
 Open the bell to catch up later. The session alert at the top takes you directly to **Needs you**. Start in the current workspace, switch to **All**, or check another workspace. Give each workspace its own sound so you can recognize which project needs you.
 
-![Mock notification inbox with workspace tabs, unread updates, a workspace sound selector, and a global clear action](docs/images/notification-inbox.jpg)
+![Mock notification inbox with workspace tabs, unread updates, a workspace sound selector, and a global clear action](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/notification-inbox.jpg)
 
 **Toast dismissed? The history stays.** Click an entry to travel to its workspace and collection, reveal the row, scroll it into view, and highlight it for five seconds.
 
@@ -244,12 +239,12 @@ Detection polls all registered workspaces every three seconds while Petal is ope
 
 A release checklist, a research project, and a bug queue do not need identical workflows. Name the stages you use, choose their colors, and decide which stages count as complete.
 
-![Mock workspace settings with editable status names, color menus, completion behavior, and ordering controls](docs/images/workspace-settings.jpg)
+![Mock workspace settings with editable status names, color menus, completion behavior, and ordering controls](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/workspace-settings.jpg)
 
 <details>
 <summary><strong>Where do categories show up?</strong></summary>
 
-![Mock category settings with editable names, colors, and a Where categories appear explainer](docs/images/categories-settings.jpg)
+![Mock category settings with editable names, colors, and a Where categories appear explainer](https://raw.githubusercontent.com/luckysolanki902/petal/main/docs/images/categories-settings.jpg)
 
 Categories group to-dos by purpose. Settings shows existing category names too, so a workspace with tasks does not start with an empty category editor.
 
@@ -266,7 +261,7 @@ Open **Settings → Project** to customize the selected project:
 
 Click **Review changes**, review the affected files, then **Apply changes**. Renaming or removing an existing status needs an explicit mapping. A stale preview cannot overwrite newer tracker changes. The app preserves IDs, evidence, creation dates, and status dates during label mappings, keeps a local migration audit, and journals multi-file writes so an interrupted application can roll back on the next operation. Changing a field type is rejected when existing values conflict; removing a definition preserves its saved values as extra evidence.
 
-Configuration lives in `project-settings.json` beside the project's `data/` directory. The dashboard, CLI, save routes, counts, completion percentages, and bulk deletion share these rules. Agents receive the configuration from `petal task list`; they should use its exact status names and field types. Changing Settings never publishes data. To reuse a setup, choose **Import from another workspace**. It copies configuration into the editor only; it never copies tasks or changes the source workspace. Review and apply it separately. New workspaces have no preset categories, custom fields, or display-label overrides. To-do categories appear in list filters, table badges, and the item sidebar; they can be assigned when adding or editing a to-do. Settings automatically shows category names already used by the workspace, with matching colors, even before explicit definitions have been saved. [Configuration details](docs/project-customization.md).
+Configuration lives in `project-settings.json` beside the project's `data/` directory. The dashboard, CLI, save routes, counts, completion percentages, and bulk deletion share these rules. Agents receive the configuration from `petal task list`; they should use its exact status names and field types. Changing Settings never publishes data. To reuse a setup, choose **Import from another workspace**. It copies configuration into the editor only; it never copies tasks or changes the source workspace. Review and apply it separately. New workspaces have no preset categories, custom fields, or display-label overrides. To-do categories appear in list filters, table badges, and the item sidebar; they can be assigned when adding or editing a to-do. Settings automatically shows category names already used by the workspace, with matching colors, even before explicit definitions have been saved. [Configuration details](https://github.com/luckysolanki902/petal/blob/main/docs/project-customization.md).
 
 ## Stack logos and work icons
 
@@ -378,7 +373,6 @@ Use the workspace’s actual status names and custom field types from `configura
 
 **Is this a hosted team service?** It is a local app for your OS user. Register each developer’s own checkout; a skill install does not give cloud-only chats access to local files.
 
-**Where is the npm install command?** The package is not published to the registry yet. Clone and link it, or install a locally built tarball using the instructions above.
 
 ## Troubleshooting
 

@@ -20,6 +20,10 @@ if (forbidden.length)
   );
 for (const required of [
   "bin/petal.mjs",
+  ...["codex", "claude", "opencode", "antigravity"].map(
+    (id) => `public/providers/${id}.svg`,
+  ),
+  "public/providers/LICENSE",
   "dist/store.mjs",
   "dist/vault.mjs",
   "dist/sessions.mjs",

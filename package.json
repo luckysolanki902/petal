@@ -58,6 +58,7 @@
     "bin",
     "skills",
     "icons",
+    "public/providers",
     "tracker.schema.json",
     "tracker-validator.js",
     "next.config.ts",

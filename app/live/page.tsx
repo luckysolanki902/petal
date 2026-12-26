@@ -23,9 +23,6 @@ import {
   PencilLine,
   CircleAlert,
   Clock,
-  Orbit,
-  Sparkles,
-  SquareTerminal,
   Settings2,
   ArrowUpRight,
   Activity,
@@ -55,17 +52,7 @@ const labels: Record<string, string> = {
   Tasks: "All tasks",
 };
 function Agent({ provider }: { provider: string }) {
-  const Icon =
-    provider === "codex"
-      ? Orbit
-      : provider === "agy"
-        ? Sparkles
-        : SquareTerminal;
-  return (
-    <span className={"agent " + provider}>
-      {provider === "claude" ? <i /> : <Icon size={20} />}
-    </span>
-  );
+  return <span aria-hidden="true" className={"agent " + provider} />;
 }
 type Board = Awaited<ReturnType<typeof dashboard>> & {
   tools: Awaited<ReturnType<typeof discover>>;
@@ -287,7 +274,7 @@ export default function Live() {
           <div className="tool-panel">
             {data?.tools.map((t) => (
               <p key={t.provider}>
-                <strong>{t.name}</strong> ·{" "}
+                <Agent provider={t.provider} /> <strong>{t.name}</strong> ·{" "}
                 {t.cli ? "CLI detected" : "CLI unavailable"}
                 {t.app ? " · Mac app detected" : ""} ·{" "}
                 {items.filter((s) => s.provider === t.provider).length} sessions

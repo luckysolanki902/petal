@@ -1,10 +1,10 @@
 {
   "name": "petal-workspace",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": false,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 8766",
-    "build": "node build-validator.cjs && next build && node scripts/prepare-package.mjs && esbuild lib/store.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/store.mjs && esbuild lib/vault.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/vault.mjs",
+    "build": "node build-validator.cjs && next build && node scripts/prepare-package.mjs && esbuild lib/store.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/store.mjs && esbuild lib/vault.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/vault.mjs && esbuild lib/session-cli.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sessions.mjs",
     "start": "next start --hostname 127.0.0.1 --port 8766",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
@@ -14,23 +14,25 @@
     "prepack": "npm run build",
     "verify:package": "node scripts/verify-package.mjs",
     "smoke:package": "node scripts/smoke-package.mjs",
-    "build:icons": "node scripts/build-icons.mjs"
+    "build:icons": "node scripts/build-icons.mjs",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
-    "lucide-react": "^1.68.0",
-    "next": "^16.4.5",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "lucide-react": "1.68.0",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -79,7 +81,8 @@
     "scripts/prepare-package.mjs",
     "scripts/smoke-package.mjs",
     "scripts/npm-command.mjs",
-    "scripts/build-icons.mjs"
+    "scripts/build-icons.mjs",
+    "docs/live.md"
   ],
   "keywords": [
     "claude-code",

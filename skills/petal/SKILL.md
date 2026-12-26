@@ -5,7 +5,11 @@ description: Track project work, to-dos, findings, and evidence-based completion
 
 # Petal
 
-Petal stores all projects in one local Git repository under `~/.config/petal/data/projects/ID` (or `PETAL_HOME/data`). Use the `dataDir` returned by the CLI, not old per-project backup copies. Checkpoints stay local unless an origin is connected in Settings; never checkpoint or push without the user’s instruction. Petal stores project work locally; it does not run agents or send project content to an AI service. Use its CLI from the project directory. Resolve the current workspace before tracking work. Do not silently skip tracking just because the project is new.
+Petal stores all projects in one local Git repository under `~/.config/petal/data/projects/ID` (or `PETAL_HOME/data`). Use the `dataDir` returned by the CLI, not old per-project backup copies. Checkpoints stay local unless an origin is connected in Settings; never checkpoint or push without the user’s instruction. Petal stores project work locally; it can help the user resume a linked session without sending prompts. Use its CLI from the project directory. Resolve the current workspace before tracking work. Do not silently skip tracking just because the project is new.
+
+## Live sessions
+
+Use `petal sessions tools` for installed providers and `petal sessions list` for local links. Only link a session when its verified ID and selected task refer to this work. In a registered checkout with CODEX_THREAD_ID, use `petal sessions attach codex current --profile Work --file FILE --row ROW`, substituting the actual label and task identifiers. Omit the profile if unknown. For other agents use the exact provider and session ID supplied by the client. Use `petal sessions link KEY --file FILE --row ROW --role Reviewer` for review handoffs. Never guess from a branch, approve requests, infer account identity, or treat a stopped session as task completion. Keep session metadata out of shared evidence. Leave focusing and resuming to the user.
 
 ## Organize workspaces
 

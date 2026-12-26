@@ -10,7 +10,7 @@ const [command, ...args] = npmCommand([
 ]);
 const [pack] = JSON.parse(execFileSync(command, args, { encoding: "utf8" }));
 const forbidden = pack.files.filter(({ path }) =>
-  /(^|\/)(\.petal|node_modules|\.git|data\/projects)(\/|$)|(^|\/)(projects\.json|server\.json|server\.log|\.env[^/]*)$|\.tsbuildinfo$/.test(
+  /(^|\/)(\.petal|node_modules|\.git|data\/projects)(\/|$)|(^|\/)(projects\.json|sessions-v2\.json|server\.json|server\.log|\.env[^/]*)$|\.tsbuildinfo$/.test(
     path,
   ),
 );
@@ -22,6 +22,7 @@ for (const required of [
   "bin/petal.mjs",
   "dist/store.mjs",
   "dist/vault.mjs",
+  "dist/sessions.mjs",
   "skills/petal/SKILL.md",
   "tracker.schema.json",
   ".next/app-path-routes-manifest.json",

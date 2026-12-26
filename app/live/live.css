@@ -1,0 +1,181 @@
+.live {
+  width: min(1110px, 94%);
+  margin: auto;
+  padding-bottom: 60px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.livebar,
+.livecontrols,
+.live form,
+.livebar a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.livebar {
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+.livebar a {
+  font-size: 23px;
+  font-weight: 750;
+}
+.livebar span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.live h1 {
+  font-size: clamp(29px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  margin: 42px 0 8px;
+}
+.live h2 {
+  margin: 30px 0 14px;
+  font-size: 18px;
+}
+.live button,
+.live input,
+.live select,
+.live article,
+.connections {
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+.live button,
+.live summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.live svg {
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.live button[aria-pressed="true"],
+.live button:hover {
+  background: var(--sage-bg);
+  border-color: var(--sage);
+}
+.live article {
+  padding: 18px;
+  margin: 9px 0;
+  border-radius: 15px;
+}
+.livegrid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 1.25fr 1fr 110px;
+  gap: 14px;
+}
+.live a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.live small {
+  display: block;
+  opacity: 0.78;
+  margin-top: 6px;
+}
+.live p {
+  line-height: 1.6;
+}
+.live summary {
+  list-style: none;
+}
+.live article details {
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.live article details button {
+  margin: 5px 5px 0 0;
+}
+.live form {
+  margin: 14px 0;
+}
+.live .urgent,
+.live [role="alert"] {
+  color: var(--rose);
+}
+.livecontrols {
+  margin: 22px 0;
+}
+.livecontrols input {
+  margin-left: auto;
+}
+.live code {
+  white-space: pre-wrap;
+}
+@media (max-width: 720px) {
+  .livegrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .livecontrols input {
+    width: 100%;
+  }
+  .livebar span {
+    display: none;
+  }
+  .live article {
+    padding: 13px;
+  }
+  .live button {
+    font-size: 13px;
+  }
+}
+.livebar a,
+.livegrid a {
+  text-decoration: none;
+}
+.livegrid a:hover,
+.livebar a:hover {
+  text-decoration: underline;
+}
+.livegrid b {
+  font-size: 16px;
+}
+.live .signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.signal:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.signal[data-state="Running"]:before {
+  background: #68af84;
+}
+.signal[data-state="Review"]:before {
+  background: #aa8dd8;
+}
+.signal[data-state="Needs input"]:before,
+.signal[data-state="Check failure"]:before,
+.signal[data-state="Recover"]:before {
+  background: #db9856;
+}
+.live article:focus {
+  outline: 2px solid var(--sage);
+}
+.live summary svg:last-child {
+  transition: transform 0.15s;
+}
+.live details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.live article details summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.live article details summary:hover {
+  color: var(--ink);
+}

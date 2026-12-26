@@ -2,9 +2,9 @@
 
 # Petal 🌱
 
-**Your agents do the work. Petal keeps the receipts.**
+**See which coding agent needs you, return to its session and verify what changed.**
 
-A local task board for **Claude Code, OpenAI Codex, and OpenCode**.
+A local task board for **Claude Code, OpenAI Codex, Antigravity and OpenCode**.
 
 See what changed, what is verified, and what still needs your attention—across projects.
 
@@ -17,6 +17,12 @@ See what changed, what is verified, and what still needs your attention—across
 _Every screenshot below uses fictional projects and mock tasks in an isolated local installation._
 
 </div>
+
+## Petal 2.0 · Live sessions
+
+Open **Live** to see decisions, reviews and unfinished tasks across workspaces. Link a session to a task, hand it to a second agent for review and keep the evidence after the terminal closes. Petal flags concurrent activity in the same checkout and keeps approvals inside the original app.
+
+Run `petal sessions tools` to check what is installed. [Connect hooks, link tasks and return to sessions](docs/live.md). Automatic events are opt-in. Account labels are local aliases. macOS supports additional app and terminal actions.
 
 ## Organize workspaces
 
@@ -339,7 +345,7 @@ Use the workspace’s actual status names and custom field types from `configura
 
 ## A few honest answers
 
-**Does Petal run Claude or Codex for me?** No. Petal stores and displays the work. The installed skill teaches a local-capable agent how to read and update it.
+**Does Petal run Claude or Codex for me?** Petal can open apps and help you resume a linked session on request. It does not send prompts or grant approvals. The skill teaches agents how to update task evidence.
 
 **Will installing the skill make agents always use it?** Skills guide model behavior. Project instructions reinforce the workflow, and you can explicitly ask the agent to use Petal. Restart existing sessions after installing or refreshing skills.
 

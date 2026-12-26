@@ -2,69 +2,43 @@
 
 # Petal 🌱
 
-**See which coding agent needs you, return to its session and verify what changed.**
+**Know which coding agent needs you and what’s ready to review.**
 
-A local task board for **Claude Code, OpenAI Codex, Antigravity and OpenCode**.
+One local dashboard for Claude Code, Codex, Antigravity and OpenCode across your projects.
 
-See what changed, what is verified, and what still needs your attention—across projects.
+[Install](#install-globally) · [Connect agents](docs/live.md) · [Explore the board](#task-tracking) · [CLI reference](#cli) · [Report an issue](https://github.com/luckysolanki902/petal/issues)
 
-**Local JSON · Git history · No account · No model API key · Free & open source**
+![Petal Live in dark mode shows Claude waiting for input, Codex ready for review and two other agents working across four projects](docs/images/live.jpg)
 
-[Get started](#install-globally) · [Take the tour](#a-little-tour) · [Connect your agents](#how-claude-code-and-codex-find-petal) · [CLI reference](#cli) · [Notifications](#notifications) · [Customize](#project-configuration-in-settings) · [Report an issue](https://github.com/luckysolanki902/petal/issues)
-
-![Petal in warm cream light mode: mock Orbit Studio workspace with collection filters, statuses, progress, dates, and notes](docs/images/board-light.jpg)
-
-_Every screenshot below uses fictional projects and mock tasks in an isolated local installation._
+_Local JSON · Git history · No Petal account or model API key · MIT license_
 
 </div>
 
-## Petal 2.0 · Live sessions
+## Live sessions in Petal 2.0
 
-Open **Live** to see decisions, reviews and unfinished tasks across workspaces. Link a session to a task, hand it to a second agent for review and keep the evidence after the terminal closes. Petal flags concurrent activity in the same checkout and keeps approvals inside the original app.
+Claude is waiting for permission to test checkout. Codex finished reviewing a sign-in fix. Two other agents are still working. Open **Live** to decide where to go next, even when every project is in a different terminal.
 
-Run `petal sessions tools` to check what is installed. [Connect hooks, link tasks and return to sessions](docs/live.md). Automatic events are opt-in. Account labels are local aliases. macOS supports additional app and terminal actions.
+| When you want to… | Open |
+| --- | --- |
+| Find a blocked agent | **Needs you** for permission requests, failed steps and sessions that need recovery. Approve in the original app. |
+| Check a result | **Review** for finished turns. The task stays open until someone verifies the work. |
+| Pick up after a break | **Since you left** for recent activity and saved task evidence. Choose **Mark seen** to start a new interval. |
+| See who’s doing what | **Tasks** for linked agents and profiles across active workspaces. **Running** flags sessions sharing a checkout. |
 
-## Organize workspaces
+Press `/` to search by project, task or profile. Use `J` and `K` to move between cards. Snooze a decision for 15 minutes or until its state changes.
 
-Use `petal projects` to see all registered IDs, names, roots and the boolean fields `pinned` and `archived`. Filter with `petal projects --active`, `petal projects --archived` or `petal projects --pinned`. Combine `--active --pinned` for visible pins.
+### Hand off a task without losing the evidence
 
-Use the workspace ID from that list to change its settings.
+Link an agent as **Owner**, **Reviewer** or **Verifier**. A second session can join the same task. Expand **Handoff & evidence** to see activity, findings, changes and checks alongside the command to resume that conversation.
 
-- `petal projects pin --project ID`
-- `petal projects unpin --project ID`
-- `petal projects archive --project ID`
-- `petal projects unarchive --project ID`
+![A Codex reviewer finished checking an OAuth callback. The task records 12 passing tests and a mobile redirect that still needs verification.](docs/images/handoff.jpg)
 
-Pins appear first in the Workspace dropdown. Archived workspaces move to Archived and retain their pin when restored. These settings stay in the local registry. Tasks, notifications, direct links and checkpoints still work for archived projects.
+Petal can open a linked Codex thread on macOS, focus a bound Apple Terminal tab or tmux pane, or help resume a saved CLI session. Available actions depend on the app and checkout. Profile labels such as Work are local aliases. Verify the active account before resuming.
 
-## A little tour
+[Connect events and learn how to return to a session](docs/live.md) · [Read the compatibility and privacy review](docs/audits-2.0.md)
 
-Ever reopen an agent chat and ask, “Wait, what actually got finished?”
+_All screenshots show the running app with fictional projects and simulated agent activity._
 
-Petal gives that answer a home. Your agent updates structured tasks through the CLI. You get a calm dashboard with the findings, changes, verification, and next steps beside the work.
-
-| You want to…                                       | Petal gives you…                                                                      |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Pick up where the last session stopped             | Persistent tasks and evidence that another agent can read                             |
-| See what needs attention                           | Progress and to-do views, status filters, counts, sorting, and collection chips       |
-| Understand what “done” means                       | Findings, verification checklists, links, notes, and configurable completion rules    |
-| Notice work finishing while you do something else  | Persistent toast stacks, a notification inbox, workspace colors, and optional sounds  |
-| Jump straight to the change                        | Click a notification to open the workspace, reveal the row, scroll, and highlight it  |
-| Track a side project differently from your day job | Independent workspace statuses, categories, typed fields, labels, and settings import |
-| Keep ownership of your work log                    | Local JSON, one separate data Git repository, and optional explicit remote backup     |
-| Make the board feel like yours                     | Cream light mode, black-sky dark mode, shooting stars, and 902 bundled icons          |
-| Work with the agents you already use               | User-level skills for Claude Code, Codex, and OpenCode, plus project instructions     |
-
-**A typical loop:** ask your agent to work → it records findings and progress → Petal refreshes → open the evidence or follow a notification. No extra model calls from Petal.
-
-<details>
-<summary><strong>See the dark side ✨</strong></summary>
-
-![The same fictional workspace in black-sky dark mode, with readable tinted icons and progress indicators](docs/images/board-dark.jpg)
-
-Warm cream by day. Black sky with subtle stars and animated shooting stars by night. Theme choice stays in this browser; reduced-motion preferences disable the shooting stars.
-
-</details>
 
 ## Install globally
 
@@ -74,6 +48,10 @@ Requires **Node.js 22+**, npm, and Git. No model API key or Petal account is nee
 # 1. Get the public application source
 git clone https://github.com/luckysolanki902/petal.git
 cd petal
+# Fetch the preview only if main still ships the older board
+if [ ! -f app/live/page.tsx ]; then
+  git fetch origin pull/1/head && git switch -c preview-2.0 FETCH_HEAD
+fi
 
 # 2. Install dependencies and build the app
 npm ci
@@ -86,13 +64,13 @@ npm link
 petal setup
 ```
 
-`npm link` connects the global command to this checkout. Keep the checkout in place. If `petal` is not found, check that npm’s global executable directory is on your shell’s `PATH`, then open a new terminal. To update this installation, pull the latest app source, run `npm ci && npm run build`, then run `petal setup` to refresh managed skills.
+`npm link` connects the global command to this checkout. Keep the checkout in place. If `petal` is not found, check that npm’s global executable directory is on your shell’s `PATH`, then open a new terminal. Once 2.0 lands on main, switch back with `git switch main` if you used the preview. To update, pull the latest app source, run `npm ci && npm run build`, then run `petal setup` to refresh managed skills.
 
 Prefer an installable package instead of a linked checkout? Build and pack it:
 
 ```sh
 npm pack
-npm install -g ./petal-workspace-0.1.0.tgz
+npm install -g ./petal-workspace-2.0.0.tgz
 petal setup
 ```
 
@@ -126,6 +104,34 @@ Repeat for each project. Workspaces have independent tasks, categories, statuses
 Re-running `init` is safe: it reconnects missing instruction sections without replacing tracker data. Workspace IDs and source paths are local to your machine; the project instruction block contains portable commands instead of a hard-coded machine ID. Each developer registers their own checkout.
 
 `petal` starts or reuses a background server at `http://localhost:8766` and opens the browser. It keeps running after the terminal command finishes; stop it with `petal stop`.
+
+## Connect your first session
+
+Inside a registered project, run `petal sessions tools` to see which clients Petal detects. If you’re working inside Codex with `CODEX_THREAD_ID` available, try this example.
+
+```sh
+petal sessions attach codex current --profile Work
+petal sessions list
+```
+
+Open **Live → Unlinked → Link task**, choose the task and assign a role. For other clients, use the session ID from the agent. Automatic event tracking requires [opt-in hooks or the OpenCode watcher](docs/live.md). Installing the Petal skill alone does not enable live updates.
+
+## Organize workspaces
+
+Pin frequent projects in the workspace picker. Archive the ones you’ve paused, then open **Archived** to restore them. A blocked session can still appear in **Needs you** while its project is archived.
+
+![Workspace picker with Orbit Studio pinned above three other active projects and one archived workspace](docs/images/workspaces.jpg)
+
+Use `petal projects` to see all registered IDs, names, roots and the boolean fields `pinned` and `archived`. Filter with `petal projects --active`, `petal projects --archived` or `petal projects --pinned`. Combine `--active --pinned` for visible pins.
+
+Use the workspace ID from that list to change its settings.
+
+- `petal projects pin --project ID`
+- `petal projects unpin --project ID`
+- `petal projects archive --project ID`
+- `petal projects unarchive --project ID`
+
+Pins appear first in the Workspace dropdown. Archived workspaces move to Archived and retain their pin when restored. These settings stay in the local registry. Tasks, notifications, direct links and checkpoints still work for archived projects.
 
 ## How Claude Code and Codex find Petal
 
@@ -161,23 +167,32 @@ Existing unmanaged skills are preserved. Setup does not create a workspace for t
 
 ## Task tracking
 
-### A board for the overview. A sidebar for the story.
+### From the board to the evidence
 
 Progress rows show the work, status, percentage, opened date, and notes preview. Collection chips and status filters include counts; **All work** brings collections together, and sorting helps surface what needs attention.
 
-![Mock task sidebar with status, agent-assessed progress, remaining effort, difficulty, dates, custom fields, and notes](docs/images/item-details.jpg)
+![The Orbit Studio board in light mode with active work sorted by attention, progress and notes](docs/images/board-light.jpg)
+
+<details>
+<summary>View the same board in dark mode</summary>
+
+![Orbit Studio in dark mode with the checkout fix waiting for review](docs/images/board-dark.jpg)
+
+</details>
+
+![Mock task sidebar with status, agent-assessed progress, remaining effort, difficulty, dates and notes](docs/images/item-details.jpg)
 
 Open a row for the useful context: what the agent found, what changed, how it was checked, and what remains. Rich text renders Markdown, links, inline code, lists, tables, and checklists; structured and nested evidence can stay with the item instead of disappearing into chat history.
 
 ![Mock sidebar evidence with findings, implementation notes, and a rendered verification checklist](docs/images/item-evidence.jpg)
 
-### Small to-dos deserve a good home too
+### To-dos by category
 
 ![Mock to-do list with colored QA, Launch, and Design category badges and count filters](docs/images/todos.jpg)
 
 Quickly check an item off, filter by category, or open its sidebar to add a note. Category colors appear in filter chips, table badges, and item details. Tables show dates only; the sidebar adds the time without a timezone suffix.
 
-### The rules behind the pretty bits
+### Progress and completion rules
 
 | Status  | Meaning                                                    |
 | ------- | ---------------------------------------------------------- |
@@ -201,13 +216,13 @@ Each item can also have an AI-maintained percentage, remaining-time estimate, an
 
 ## Notifications
 
-### A little “hey, that’s ready” 🔔
+### Follow changes across projects
 
 Your agent changes a status through the CLI. Petal notices. A toast appears with the workspace, task, and a **View** button—so you can keep working until you are ready to look.
 
-![Real Petal toast stack triggered by fictional task updates, with workspace accents, View actions, close controls, and Clear toast stack](docs/images/notification-toasts.jpg)
+![A Petal notification with a View button for a task that just moved into Doing](docs/images/notification-toasts.jpg)
 
-The bell is the place to catch up later. Start in the current workspace, switch to **All**, or check another workspace. Give each workspace its own sound so you can recognize which project needs you.
+Open the bell to catch up later. The session alert at the top takes you directly to **Needs you**. Start in the current workspace, switch to **All**, or check another workspace. Give each workspace its own sound so you can recognize which project needs you.
 
 ![Mock notification inbox with workspace tabs, unread updates, a workspace sound selector, and a global clear action](docs/images/notification-inbox.jpg)
 
@@ -308,6 +323,12 @@ The data repository is separate from this public application repository. Never a
 | `petal doctor [--project ID]`                          | Check workspace and agent instruction wiring                                 |
 | `petal status` / `petal stop`                          | Inspect or stop the verified local server                                    |
 | `petal task list [--project ID]`                       | Read tasks, file revisions, and workspace configuration as JSON              |
+| `petal sessions tools` | Detect supported CLIs and macOS apps |
+| `petal sessions list` | List session keys, activity and task links |
+| `petal sessions attach claude SESSION_ID --profile Work` | Register a Claude Code session with a local profile label |
+| `petal sessions template codex --profile Work` | Print a hook configuration for review |
+| `petal sessions watch opencode --port 4096` | Follow a local OpenCode server in the current project |
+| `petal sessions forget KEY` | Remove a local session entry and retain the task |
 | `petal --help`                                         | Show command help                                                            |
 
 Task commands select the nearest registered source root from the working directory. Outside a registered project they fail safely; use an exact workspace ID from `petal projects` to select one explicitly. Dashboard launch can be global. A mistyped explicit project selector is an error.
@@ -350,6 +371,8 @@ Use the workspace’s actual status names and custom field types from `configura
 **Will installing the skill make agents always use it?** Skills guide model behavior. Project instructions reinforce the workflow, and you can explicitly ask the agent to use Petal. Restart existing sessions after installing or refreshing skills.
 
 **Does anything leave my machine?** Petal makes no model calls and includes no product analytics. Tracker data stays local unless you explicitly checkpoint with a connected Git origin. Your coding agent has its own data-handling behavior.
+
+**What gets saved from a session?** Petal keeps identifiers, profile labels, checkout information and recent state changes in `PETAL_HOME/sessions-v2.json`, outside the checkpoint repository. It discards raw hook payloads, prompts and tool output. Task evidence you or your agent explicitly save is part of the workspace and can be included in Git backups.
 
 **Can I use it without an agent?** Yes. Add items and to-dos, edit notes and custom fields, manage statuses, and use the dashboard yourself. Progress estimates and verification are intended to come from the working agent.
 
@@ -404,9 +427,13 @@ The UI uses system fonts, with cream light mode and a black-sky dark mode with s
 ```sh
 npm run dev
 npm run build:validator       # after editing tracker.schema.json
+npm run build                # also builds the session CLI
 npm run typecheck
 npm test
-npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run verify:package
+npm run smoke:package
 ```
 
 Tests use temporary directories; never test deletion or publication on real project data. Keep meaningful store, CLI, and HTTP tests alongside changes. Verify the desktop and narrow layouts in a browser. Format only changed files with Prettier.

@@ -45,12 +45,12 @@ _All screenshots show the running app with fictional projects and simulated agen
 Requires **Node.js 22+**, npm, and Git. No model API key or Petal account is needed.
 
 ```sh
-npm install -g petal-workspace@2.0.0
+npm install -g petal-workspace@2.0.1
 petal --version
 petal
 ```
 
-**Python users** can install the same CLI with `pipx install petal-workspace==2.0.0`. The Python 3.10+ launcher includes the Petal app and uses Node.js and npm to set up its dependencies on first run. Choose one method per environment. Both expose the same `petal` command.
+**Python users** can install the same CLI with `pipx install petal-workspace==2.0.1`. The Python 3.10+ launcher includes the Petal app and uses Node.js and npm to set up its dependencies on first run. Choose one method per environment. Both expose the same `petal` command.
 
 Run `petal setup` to install the optional agent skills. You can use the dashboard without them.
 

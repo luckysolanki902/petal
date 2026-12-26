@@ -1,7 +1,32 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import {
-  Flower2,
+  X,
+  LayoutGrid,
+  BellRing,
+  Eye,
+  Radio,
+  Unlink,
+  History,
+  AlarmClock,
+  ListChecks,
+  Search,
+  Plug,
+  FileText,
+  Copy,
+  Terminal,
+  Trash2,
+  Link2,
+  AppWindow,
+  Folder,
+  CheckCircle2,
+  PencilLine,
+  CircleAlert,
+  Clock,
+  Orbit,
+  Sparkles,
+  SquareTerminal,
+  Settings2,
   ArrowUpRight,
   Activity,
   Inbox,
@@ -9,7 +34,39 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { dashboard, discover } from "../../lib/sessions";
+import Rail from "../../components/rail";
 import "./live.css";
+const glyphs: Record<string, typeof Activity> = {
+  All: LayoutGrid,
+  "Needs you": BellRing,
+  Review: Eye,
+  Running: Radio,
+  Unlinked: Unlink,
+  "Since you left": History,
+  Snoozed: AlarmClock,
+  Tasks: ListChecks,
+  "Needs input": BellRing,
+  "Check failure": CircleAlert,
+  Recover: CircleAlert,
+};
+const labels: Record<string, string> = {
+  All: "All sessions",
+  Review: "Ready for review",
+  Tasks: "All tasks",
+};
+function Agent({ provider }: { provider: string }) {
+  const Icon =
+    provider === "codex"
+      ? Orbit
+      : provider === "agy"
+        ? Sparkles
+        : SquareTerminal;
+  return (
+    <span className={"agent " + provider}>
+      {provider === "claude" ? <i /> : <Icon size={20} />}
+    </span>
+  );
+}
 type Board = Awaited<ReturnType<typeof dashboard>> & {
   tools: Awaited<ReturnType<typeof discover>>;
   token: string;
@@ -178,66 +235,98 @@ export default function Live() {
       hit(t.workspace, t.title, t.status),
   );
   return (
-    <main className="live">
+    <main className="live petal-shell">
+      <Rail live projects={data?.projects || []}>
+        <div className="queue">
+          <h3>Views</h3>
+          {[...Object.keys(filters), "Tasks"].map((f) => {
+            const Icon = glyphs[f];
+            return (
+              <button
+                key={f}
+                data-state={f}
+                aria-label={f}
+                aria-pressed={view === f}
+                onClick={() => choose(f)}
+              >
+                <Icon size={16} />
+                {f === "All" ? "All sessions" : f}
+                <span>
+                  {f === "Tasks"
+                    ? rows.filter((r) => !r.archived).length
+                    : items.filter(filters[f]).length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Rail>
       <div className="livebar">
-        <a href="/">
-          <Flower2 />
-          petal.
-        </a>{" "}
-        / All workspaces{" "}
-        <span>
+        <span className="sync">
+          <i />
           {now
             ? "Updated " + new Date(now).toLocaleTimeString()
             : "Connecting…"}
         </span>
+        <label className="petal-search livecontrols">
+          <Search size={16} />
+          <input
+            value={q}
+            onChange={(e) => search(e.target.value)}
+            aria-label="Search sessions"
+            type="search"
+            placeholder="Search sessions"
+            title="Press / to search, J or K to move between tasks"
+          />
+          <kbd>/</kbd>
+        </label>
+        <details className="connections">
+          <summary>
+            <Plug size={16} /> Connect tools <ChevronDown size={15} />
+          </summary>
+          <div className="tool-panel">
+            {data?.tools.map((t) => (
+              <p key={t.provider}>
+                <strong>{t.name}</strong> ·{" "}
+                {t.cli ? "CLI detected" : "CLI unavailable"}
+                {t.app ? " · Mac app detected" : ""} ·{" "}
+                {items.filter((s) => s.provider === t.provider).length} sessions
+              </p>
+            ))}
+            <p>
+              Run this in a registered project with your own session ID and
+              profile label. Labels are local and do not verify accounts.
+            </p>
+            <code>petal sessions attach codex SESSION_ID --profile Work</code>
+            <p>
+              <a
+                href="https://github.com/luckysolanki902/petal/blob/main/docs/live.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Connect automatic events ↗
+              </a>
+            </p>
+          </div>
+        </details>
       </div>
-      <h1>What needs you?</h1>
-      <p aria-live="polite">
-        {items.filter(filters["Needs you"]).length}{" "}
-        {items.filter(filters["Needs you"]).length === 1 ? "needs" : "need"}{" "}
-        attention · {items.filter(filters.Review).length} ready for review ·{" "}
-        {items.length} sessions
-      </p>
-      <details className="connections">
-        <summary>
-          <Activity size={16} /> Connect tools <ChevronDown size={15} />
-        </summary>
-        {data?.tools.map((t) => (
-          <p key={t.provider}>
-            <strong>{t.name}</strong> ·{" "}
-            {t.cli ? "CLI detected" : "CLI unavailable"}
-            {t.app ? " · Mac app detected" : ""} ·{" "}
-            {items.filter((s) => s.provider === t.provider).length} sessions
-          </p>
-        ))}
-        <p>
-          Run this in a registered project with your own session ID and profile
-          label. Labels are local and do not verify accounts.
+      <div className="live-intro">
+        <h1>{labels[view] || view}</h1>
+        <p aria-live="polite">
+          {view === "Tasks" ? (
+            "Across active workspaces"
+          ) : view === "Review" ? (
+            "Check the results before marking a task complete."
+          ) : view === "Needs you" ? (
+            "Resolve each decision in the original app."
+          ) : (
+            <>
+              {items.filter(filters["Needs you"]).length} awaiting input ·{" "}
+              {items.filter(filters.Review).length} ready for review ·{" "}
+              {items.filter(filters.Running).length} running
+            </>
+          )}
         </p>
-        <code>petal sessions attach codex SESSION_ID --profile Work</code>
-        <p>
-          <a
-            href="https://github.com/luckysolanki902/petal/blob/main/docs/live.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Connect automatic events ↗
-          </a>
-        </p>
-      </details>
-      <div className="livecontrols">
-        {[...Object.keys(filters), "Tasks"].map((f) => (
-          <button key={f} aria-pressed={view === f} onClick={() => choose(f)}>
-            {f}
-          </button>
-        ))}
-        <input
-          value={q}
-          onChange={(e) => search(e.target.value)}
-          aria-label="Search sessions"
-          placeholder="Search  /"
-          title="Press / to search, J or K to move between tasks"
-        />
       </div>
       {view === "Since you left" && (
         <p>
@@ -286,6 +375,7 @@ export default function Live() {
                 x.project === s.project &&
                 x.state === "Running",
             );
+          const Signal = glyphs[s.state] || Clock;
           const thread =
             s.provider === "codex" &&
             s.ok &&
@@ -309,7 +399,7 @@ export default function Live() {
                     )}
                   </b>
                   <small>
-                    {s.workspace}
+                    <Folder size={13} /> {s.workspace}
                     {s.archived ? " · Archived" : ""}{" "}
                     {s.branch && (
                       <>
@@ -319,15 +409,19 @@ export default function Live() {
                     )}
                   </small>
                 </div>
-                <div>
-                  {data?.tools.find((x) => x.provider === s.provider)?.name}{" "}
-                  {s.role && "· " + s.role}
-                  <small>
-                    {s.profile} · {s.id.slice(-8)}
-                  </small>
+                <div className="provider">
+                  <Agent provider={s.provider} />
+                  <div>
+                    {data?.tools.find((x) => x.provider === s.provider)?.name}{" "}
+                    {s.role && "· " + s.role}
+                    <small>
+                      {s.profile} · {s.id.slice(-8)}
+                    </small>
+                  </div>
                 </div>
                 <div>
                   <strong className="signal" data-state={s.state}>
+                    <Signal size={14} />
                     {s.state}
                   </strong>
                   <small>
@@ -335,12 +429,14 @@ export default function Live() {
                     {muted(s) ? " · Snoozed" : ""}
                   </small>
                 </div>
-                <div>
+                <div className="launch">
                   {s.focus &&
                   s.ok &&
                   s.state !== "Closed" &&
                   s.state !== "Last seen" ? (
-                    <button onClick={() => act(s, "focus")}>Focus pane</button>
+                    <button onClick={() => act(s, "focus")}>
+                      Focus pane <AppWindow size={16} />
+                    </button>
                   ) : thread &&
                     data?.tools.find((x) => x.provider === "codex")?.app ? (
                     <button
@@ -355,7 +451,7 @@ export default function Live() {
                           act(s, "thread");
                       }}
                     >
-                      Open thread ↗
+                      Open thread <ArrowUpRight size={16} />
                     </button>
                   ) : data?.terminal &&
                     s.ok &&
@@ -377,7 +473,7 @@ export default function Live() {
                           act(s, "resume");
                       }}
                     >
-                      Resume ↗
+                      Resume <Terminal size={15} />
                     </button>
                   ) : t ? (
                     <a href={taskURL(t)}>
@@ -393,112 +489,212 @@ export default function Live() {
                 </p>
               )}
               {view === "Since you left" &&
-                t?.evidence.map((x, i) => <p key={i}>{x}</p>)}
-              <details>
+                t?.evidence.map((x) => (
+                  <p key={x.label}>
+                    {x.label} · {x.value}
+                  </p>
+                ))}
+              <details className="handoff" name="session-inspector">
                 <summary>
-                  {t ? "Handoff & evidence" : "Link task"}{" "}
-                  <ChevronDown size={14} />
+                  {t ? <FileText size={15} /> : <Link2 size={15} />}
+                  {t ? "Handoff & evidence" : "Link task"}
+                  <ChevronDown size={15} />
                 </summary>
-                {data?.tools.find((x) => x.provider === s.provider)?.app && (
-                  <button onClick={() => act(s, "app")}>Open app</button>
-                )}
-                <p>
-                  {s.history
-                    .map((h) => h.state + " (" + age(h.at) + ")")
-                    .join(" → ")}
-                </p>
-                {t && (
-                  <>
-                    <p>Task · {t.status || (t.done ? "Complete" : "Open")}</p>
-                    {t.evidence.length ? (
-                      t.evidence.map((x, i) => <p key={i}>{x}</p>)
-                    ) : (
-                      <p>No verification recorded.</p>
-                    )}
-                  </>
-                )}
-                {s.ok ? (
-                  <>
-                    <p>
-                      Check the active account matches {s.profile} and the
-                      original session has stopped before resuming in{" "}
-                      {s.workspace}.
-                    </p>
-                    <code>{s.command}</code>{" "}
+                <div className="inspector">
+                  <div className="inspector-title">
+                    <span>{s.workspace}</span>
                     <button
-                      onClick={() =>
-                        navigator.clipboard
-                          .writeText(s.command)
-                          .catch(() =>
-                            fail(
-                              "Copy unavailable. Select the command manually.",
-                            ),
-                          )
-                      }
+                      aria-label="Close handoff"
+                      onClick={(e) => {
+                        const panel = e.currentTarget.closest("details");
+                        if (panel) {
+                          panel.open = false;
+                          panel.querySelector("summary")?.focus();
+                        }
+                      }}
                     >
-                      Copy command
+                      <X size={17} />
                     </button>
-                  </>
-                ) : (
-                  <p>Restore the original checkout and branch to resume.</p>
-                )}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const form = new FormData(e.currentTarget);
-                    const r = options.find(
-                      (o) =>
-                        JSON.stringify([o.file, o.row]) === form.get("task"),
-                    );
-                    if (r)
-                      act(s, "link", {
-                        file: r.file,
-                        row: r.row,
-                        role: form.get("role"),
-                      });
-                  }}
-                >
-                  <select
-                    name="task"
-                    aria-label="Choose task"
-                    required
-                    defaultValue=""
+                  </div>
+                  <h3>{t?.title || "Session details"}</h3>
+                  <div className="brief">
+                    <div>
+                      {t ? (
+                        <>
+                          {t.evidence.length ? (
+                            t.evidence.map(({ label, value }) => (
+                              <section key={label}>
+                                <h4>
+                                  {label === "Verification" ? (
+                                    <CheckCircle2 size={16} />
+                                  ) : label === "Changes" ? (
+                                    <PencilLine size={16} />
+                                  ) : (
+                                    <Search size={16} />
+                                  )}
+                                  {label}
+                                </h4>
+                                <p>{value}</p>
+                              </section>
+                            ))
+                          ) : (
+                            <p>No evidence saved yet.</p>
+                          )}
+                          <a className="task-link" href={taskURL(t)}>
+                            View task ·{" "}
+                            {t.status || (t.done ? "Complete" : "Open")}{" "}
+                            <ArrowUpRight size={14} />
+                          </a>
+                        </>
+                      ) : (
+                        <p>
+                          Choose a task in {s.workspace} to keep this session
+                          with its evidence.
+                        </p>
+                      )}
+                    </div>
+                    <aside>
+                      <h4>
+                        <History size={16} />
+                        Activity
+                      </h4>
+                      <ol>
+                        {s.history
+                          .slice(-5)
+                          .reverse()
+                          .map((h, i) => (
+                            <li data-state={h.state} key={i}>
+                              <i />
+                              {h.state}
+                              <time>{age(h.at)}</time>
+                            </li>
+                          ))}
+                      </ol>
+                    </aside>
+                  </div>
+                  {s.ok && s.command ? (
+                    <details className="command">
+                      <summary>
+                        <Terminal size={15} />
+                        Resume in terminal <ChevronDown size={13} />
+                      </summary>
+                      <p>
+                        Check that {s.profile} is active and the original
+                        session has stopped.
+                      </p>
+                      <div>
+                        <code>{s.command}</code>
+                        <button
+                          onClick={() =>
+                            navigator.clipboard
+                              .writeText(s.command)
+                              .catch(() =>
+                                fail(
+                                  "Copy unavailable. Select the command manually.",
+                                ),
+                              )
+                          }
+                        >
+                          <Copy size={15} />
+                          Copy command
+                        </button>
+                      </div>
+                    </details>
+                  ) : (
+                    <p>Restore the original checkout and branch to resume.</p>
+                  )}
+                  <div className="session-actions">
+                    <button
+                      onClick={() => act(s, muted(s) ? "wake" : "snooze")}
+                    >
+                      <AlarmClock size={15} />
+                      {muted(s) ? "Wake" : "Snooze 15 min"}
+                    </button>
+
+                    {data?.tools.find((x) => x.provider === s.provider)
+                      ?.app && (
+                      <button onClick={() => act(s, "app")}>
+                        <AppWindow size={15} />
+                        Open app
+                      </button>
+                    )}
+                  </div>
+                  <details
+                    className="manage"
+                    key={t ? "linked" : "unlinked"}
+                    open={!t}
                   >
-                    <option disabled value="">
-                      Choose a task
-                    </option>
-                    {options.map((o) => (
-                      <option
-                        key={JSON.stringify([o.file, o.row])}
-                        value={JSON.stringify([o.file, o.row])}
+                    <summary>
+                      <Settings2 size={15} />
+                      Manage link <ChevronDown size={13} />
+                    </summary>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const form = new FormData(e.currentTarget);
+                        const r = options.find(
+                          (o) =>
+                            JSON.stringify([o.file, o.row]) ===
+                            form.get("task"),
+                        );
+                        if (r)
+                          act(s, "link", {
+                            file: r.file,
+                            row: r.row,
+                            role: form.get("role"),
+                          });
+                      }}
+                    >
+                      <select
+                        name="task"
+                        aria-label="Choose task"
+                        required
+                        defaultValue=""
                       >
-                        {o.title} · {o.file} · {o.row}
-                      </option>
-                    ))}
-                  </select>
-                  <select name="role" aria-label="Role">
-                    <option>Owner</option>
-                    <option>Reviewer</option>
-                    <option>Verifier</option>
-                  </select>
-                  <button>Link</button>
-                </form>
-                {t && <button onClick={() => act(s, "unlink")}>Unlink</button>}
-                <button onClick={() => act(s, muted(s) ? "wake" : "snooze")}>
-                  {muted(s) ? "Wake" : "Snooze 15 min"}
-                </button>
-                <button
-                  onClick={() => {
-                    if (
-                      confirm(
-                        "Forget this local session link? Task evidence stays intact.",
-                      )
-                    )
-                      act(s, "forget");
-                  }}
-                >
-                  Forget
-                </button>
+                        <option disabled value="">
+                          Choose a task
+                        </option>
+                        {options.map((o) => (
+                          <option
+                            key={JSON.stringify([o.file, o.row])}
+                            value={JSON.stringify([o.file, o.row])}
+                          >
+                            {o.title} · {o.file} · {o.row}
+                          </option>
+                        ))}
+                      </select>
+                      <select name="role" aria-label="Role">
+                        <option>Owner</option>
+                        <option>Reviewer</option>
+                        <option>Verifier</option>
+                      </select>
+                      <button className="save-link">
+                        <Link2 size={14} />
+                        Link
+                      </button>
+                    </form>
+                    {t && (
+                      <button onClick={() => act(s, "unlink")}>
+                        <Unlink size={14} />
+                        Unlink
+                      </button>
+                    )}
+                    <button
+                      className="forget"
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Forget this local session link? Task evidence stays intact.",
+                          )
+                        )
+                          act(s, "forget");
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      Forget
+                    </button>
+                  </details>
+                </div>
               </details>
             </article>
           );

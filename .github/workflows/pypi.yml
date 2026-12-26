@@ -1,0 +1,40 @@
+name: Publish Petal to PyPI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'luckysolanki902/petal'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci && npm run build && npm run verify:package
+      - run: python -m pip install build twine
+      - run: bash scripts/python-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: python/dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    environment: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

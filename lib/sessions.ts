@@ -207,9 +207,16 @@ export async function tasks(p: Project) {
       title: String(r.task || r.bug || r.id),
       status: String(r.status || ""),
       done: isComplete(r, f.path, data.configuration),
-      evidence: [r.rootCause, r.howFixed, r.retestingSummary, r.statusDetail]
-        .filter((x) => typeof x === "string")
-        .map((x) => String(x).slice(0, 500)),
+      evidence: Object.entries({
+        Findings: r.rootCause,
+        Changes: r.howFixed,
+        Verification: r.retestingSummary,
+        "Next step": r.statusDetail,
+      }).flatMap(([label, value]) =>
+        typeof value === "string" && value.trim()
+          ? [{ label, value: value.slice(0, 500) }]
+          : [],
+      ),
     })),
   );
 }
@@ -331,7 +338,17 @@ export async function dashboard() {
       };
     }),
   );
-  return { items, rows, unavailable };
+  return {
+    items,
+    rows,
+    unavailable,
+    projects: all.map(({ name, id, pinned, archived }) => ({
+      name,
+      id,
+      pinned,
+      archived,
+    })),
+  };
 }
 const apps = new Map<string, boolean>();
 async function installed(name: string) {

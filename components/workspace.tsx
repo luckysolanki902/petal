@@ -705,6 +705,14 @@ export default function ProgressWorkspace() {
         <div className="top-actions">
           <a
             className="github-star"
+            href="/live"
+            aria-label="All workspaces"
+            title="All workspaces"
+          >
+            Live
+          </a>
+          <a
+            className="github-star"
             href="https://github.com/luckysolanki902/petal"
             target="_blank"
             rel="noopener noreferrer"

@@ -10,6 +10,7 @@ export type ActivityRow = {
 };
 export type ActivitySnapshot = {
   observedAt?: number;
+  attention?: number;
   projects: { id: string; name: string }[];
   rows: ActivityRow[];
   unavailable: string[];

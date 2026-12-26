@@ -44,6 +44,7 @@ export default function Notifications({
   onOpen: (n: Notice) => void;
 }) {
   const panelId = useId();
+  const [attention, setAttention] = useState(0);
   const panel = useRef<HTMLDivElement>(null),
     audio = useRef<AudioContext | null>(null),
     state = useRef<NotificationState>(structuredClone(EMPTY_NOTIFICATIONS)),
@@ -250,6 +251,7 @@ export default function Notifications({
         });
         if (!res.ok) throw Error("Unable to refresh notifications.");
         const snapshot: ActivitySnapshot = await res.json();
+        if (alive) setAttention(snapshot.attention ?? 0);
         if (!alive) return;
         const update = async () => {
           if (!alive) return;
@@ -335,6 +337,12 @@ export default function Notifications({
             {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
         </header>
+        {attention > 0 && (
+          <a href="/live?attention=1" className="github-star">
+            {attention} agent{" "}
+            {attention === 1 ? "session needs" : "sessions need"} you ↗
+          </a>
+        )}
         <div
           className="notification-tabs"
           role="tablist"

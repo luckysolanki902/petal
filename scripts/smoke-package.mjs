@@ -56,6 +56,16 @@ try {
     });
   });
   await run("--no-open", "--port", String(port));
+  await execute(
+    process.execPath,
+    [cli, "sessions", "attach", "claude", "smoke-id", "--profile", "Test"],
+    { cwd: project, env },
+  );
+  const live = await fetch(`http://127.0.0.1:${port}/api/sessions`, {
+    headers: { "X-Petal-Live": "1" },
+  });
+  if (!live.ok || (await live.json()).items[0]?.id !== "smoke-id")
+    throw Error("Installed session API failed");
   const response = await fetch(`http://127.0.0.1:${port}/api/workspace`);
   if (!response.ok)
     throw new Error(
